@@ -69,10 +69,10 @@ export default function TilePreview({ settings, unit, previewCanvas, previewVers
 
   return (
     <div className="space-y-2">
-      <h3 className="text-sm font-semibold text-gray-800">Tile Layout</h3>
+      <h3 className="text-sm font-semibold text-[var(--c-text)]">Tile Layout</h3>
       <div
         ref={containerRef}
-        className="inline-grid gap-0.5 border border-gray-200 rounded-lg p-2 bg-gray-50"
+        className="inline-grid gap-0.5 border border-[var(--c-border)] rounded-lg p-2 bg-[var(--c-surface)]"
         style={{ gridTemplateColumns: `repeat(${cols}, ${cellW}px)` }}
       >
         {Array.from({ length: rows * cols }, (_, i) => {
@@ -81,7 +81,7 @@ export default function TilePreview({ settings, unit, previewCanvas, previewVers
           return (
             <div
               key={i}
-              className="relative border border-gray-200 rounded-sm overflow-hidden"
+              className="relative border border-[var(--c-border)] rounded-sm overflow-hidden"
               style={{ width: cellW, height: cellH }}
             >
               <canvas

@@ -14,11 +14,11 @@ export default function FilterPanel({ filter, params, onChange }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-gray-800">Filters</h3>
+        <h3 className="text-sm font-semibold text-[var(--c-text)]">Filters</h3>
         {filter !== 'none' && (
           <button
             onClick={() => onChange('none', {})}
-            className="text-xs text-gray-400 hover:text-gray-600 flex items-center gap-1"
+            className="text-xs text-[var(--c-text-muted)] hover:text-[var(--c-text)] flex items-center gap-1"
           >
             <RotateCcw className="w-3 h-3" /> Reset
           </button>
@@ -38,8 +38,8 @@ export default function FilterPanel({ filter, params, onChange }) {
             className={`
               text-xs px-3 py-1.5 rounded-md transition-colors text-left
               ${filter === f.key
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}
+                ? 'bg-[var(--c-accent)] text-[var(--c-accent-text)]'
+                : 'bg-[var(--c-surface-hover)] text-[var(--c-text-muted)] hover:bg-[var(--c-border)]'}
             `}
           >
             {f.label}
@@ -50,14 +50,14 @@ export default function FilterPanel({ filter, params, onChange }) {
       {/* Threshold slider (B&W and Vector) */}
       {(filter === 'bw' || filter === 'vector') && (
         <div className="space-y-1">
-          <label className="text-xs text-gray-500">Threshold: {params.threshold ?? 128}</label>
+          <label className="text-xs text-[var(--c-text-muted)]">Threshold: {params.threshold ?? 128}</label>
           <input
             type="range"
             min="0"
             max="255"
             value={params.threshold ?? 128}
             onChange={(e) => onChange(filter, { ...params, threshold: Number(e.target.value) })}
-            className="w-full h-1.5 accent-blue-600"
+            className="w-full h-1.5 accent-[var(--c-accent)]"
           />
         </div>
       )}
@@ -65,14 +65,14 @@ export default function FilterPanel({ filter, params, onChange }) {
       {/* Smoothing slider (Vector only) */}
       {filter === 'vector' && (
         <div className="space-y-1">
-          <label className="text-xs text-gray-500">Smoothing: {params.smoothing ?? 2}</label>
+          <label className="text-xs text-[var(--c-text-muted)]">Smoothing: {params.smoothing ?? 2}</label>
           <input
             type="range"
             min="0"
             max="5"
             value={params.smoothing ?? 2}
             onChange={(e) => onChange(filter, { ...params, smoothing: Number(e.target.value) })}
-            className="w-full h-1.5 accent-blue-600"
+            className="w-full h-1.5 accent-[var(--c-accent)]"
           />
         </div>
       )}
@@ -86,8 +86,8 @@ export default function FilterPanel({ filter, params, onChange }) {
               onClick={() => onChange(filter, { ...params, vectorMode: mode })}
               className={`flex-1 text-xs py-1 rounded-md transition-colors ${
                 (params.vectorMode ?? 'filled') === mode
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  ? 'bg-[var(--c-accent)] text-[var(--c-accent-text)]'
+                  : 'bg-[var(--c-surface-hover)] text-[var(--c-text-muted)] hover:bg-[var(--c-border)]'
               }`}
             >
               {mode.charAt(0).toUpperCase() + mode.slice(1)}
@@ -99,7 +99,7 @@ export default function FilterPanel({ filter, params, onChange }) {
       {/* Amount slider (Contrast, Brightness) */}
       {(filter === 'contrast' || filter === 'brightness') && (
         <div className="space-y-1">
-          <label className="text-xs text-gray-500">
+          <label className="text-xs text-[var(--c-text-muted)]">
             Amount: {params.amount ?? 0}
           </label>
           <input
@@ -108,19 +108,19 @@ export default function FilterPanel({ filter, params, onChange }) {
             max="255"
             value={params.amount ?? 0}
             onChange={(e) => onChange(filter, { ...params, amount: Number(e.target.value) })}
-            className="w-full h-1.5 accent-blue-600"
+            className="w-full h-1.5 accent-[var(--c-accent)]"
           />
         </div>
       )}
 
-      {/* Invert toggle (available for all filters except Original) */}
+      {/* Invert toggle */}
       {filter !== 'none' && (
-        <label className="flex items-center gap-2 text-xs text-gray-500 pt-1">
+        <label className="flex items-center gap-2 text-xs text-[var(--c-text-muted)] pt-1">
           <input
             type="checkbox"
             checked={params.invert ?? false}
             onChange={() => onChange(filter, { ...params, invert: !params.invert })}
-            className="accent-blue-600"
+            className="accent-[var(--c-accent)]"
           />
           Invert
         </label>

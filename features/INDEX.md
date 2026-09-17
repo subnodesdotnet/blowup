@@ -16,5 +16,7 @@
 | BLOWUP-3 | Resize & tile configuration | Deployed | [Spec](BLOWUP-3-size-tile-config.md) |
 | BLOWUP-4 | PDF export with cut markers + native vector paths | Deployed | [Spec](BLOWUP-4-pdf-export.md) |
 | BLOWUP-5 | Vector mode toggle (Filled / Outline) | Deployed | [Spec](BLOWUP-5-vector-mode-toggle.md) |
+| BLOWUP-6 | Analytics tracking + Light/Dark/Pastel theme modes | Deployed | — |
+| BLOWUP-7 | Footer with Imprint, Terms of Use, Privacy Policy | Deployed | — |
 
-## Next Available ID: BLOWUP-6
+## Next Available ID: BLOWUP-8

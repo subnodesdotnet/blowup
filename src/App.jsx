@@ -1,9 +1,13 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Download, Trash2 } from 'lucide-react';
+import { Download, Trash2, Sun, Moon, Sparkles } from 'lucide-react';
 import ImageUpload from './components/ImageUpload.jsx';
 import FilterPanel from './components/FilterPanel.jsx';
 import SizePanel from './components/SizePanel.jsx';
 import TilePreview from './components/TilePreview.jsx';
+import Footer from './components/Footer.jsx';
+import Imprint from './pages/Imprint.jsx';
+import Terms from './pages/Terms.jsx';
+import Privacy from './pages/Privacy.jsx';
 import { applyFilter, cloneCanvas } from './processing/filters.js';
 import { getImageCanvas } from './processing/imageProcessing.js';
 import { vectorTrace } from './processing/vectorTrace.js';
@@ -19,6 +23,12 @@ const DEFAULT_SETTINGS = {
   lockAspect: true,
 };
 
+const THEMES = [
+  { id: 'light', icon: Sun, label: 'Light' },
+  { id: 'dark', icon: Moon, label: 'Dark' },
+  { id: 'pastel', icon: Sparkles, label: 'Pastel' },
+];
+
 export default function App() {
   const [image, setImage] = useState(null);
   const [fileName, setFileName] = useState('');
@@ -27,17 +37,23 @@ export default function App() {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [exporting, setExporting] = useState(false);
   const [previewVersion, setPreviewVersion] = useState(0);
+  const [theme, setTheme] = useState(() => localStorage.getItem('blowup-theme') || 'light');
+  const [page, setPage] = useState(null);
 
   const canvasRef = useRef(null);
   const originalCanvasRef = useRef(null);
 
   const imageAspect = image ? image.width / image.height : 1;
 
-  // Draw filtered preview
+  useEffect(() => {
+    document.documentElement.classList.remove('theme-dark', 'theme-pastel');
+    if (theme !== 'light') document.documentElement.classList.add(`theme-${theme}`);
+    localStorage.setItem('blowup-theme', theme);
+  }, [theme]);
+
   const updatePreview = useCallback(() => {
     if (!image || !canvasRef.current) return;
 
-    // Work from original canvas
     if (!originalCanvasRef.current) {
       const { canvas } = getImageCanvas(image, 1200);
       originalCanvasRef.current = canvas;
@@ -64,7 +80,6 @@ export default function App() {
     setFilter('none');
     setFilterParams({});
 
-    // Set initial target size based on image aspect
     const aspect = img.width / img.height;
     if (settings.lockAspect) {
       setSettings((s) => ({
@@ -86,17 +101,12 @@ export default function App() {
 
     requestAnimationFrame(() => {
       try {
-        // Build full-res filtered canvas
         const { canvas: fullCanvas } = getImageCanvas(image);
         applyFilter(fullCanvas, filter, filterParams);
 
-        // Target dimensions: cm→mm (×10), in→mm (×25.4)
         const targetToMM = settings.unit === 'in' ? (v) => v * 25.4 : (v) => v * 10;
-        // Overlap: already in mm when unit=cm, convert from inches when unit=in
         const overlapToMM = settings.unit === 'in' ? (v) => v * 25.4 : (v) => v;
 
-        // For vector filter: trace contours on full-res image and pass them to PDF
-        // so they are drawn as native vector paths (resolution-independent)
         let contours = null;
         let contourW = 0;
         let contourH = 0;
@@ -141,74 +151,109 @@ export default function App() {
     setFilterParams({});
   }
 
+  const LEGAL_PAGES = { imprint: Imprint, terms: Terms, privacy: Privacy };
+  const LegalPage = page ? LEGAL_PAGES[page] : null;
+
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[var(--c-bg)] flex flex-col">
       {/* Header */}
-      <header className="border-b border-gray-100 px-6 py-4">
+      <header className="border-b border-[var(--c-border)] px-6 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <h1 className="text-xl font-bold text-gray-900 tracking-tight">BlowUp</h1>
-          {image && (
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleClear}
-                className="text-xs text-gray-400 hover:text-gray-600 flex items-center gap-1 px-3 py-1.5 rounded-md hover:bg-gray-50"
-              >
-                <Trash2 className="w-3.5 h-3.5" /> Clear
-              </button>
-              <button
-                onClick={handleExport}
-                disabled={exporting}
-                className="flex items-center gap-1.5 px-4 py-1.5 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 disabled:opacity-50 transition-colors"
-              >
-                <Download className="w-4 h-4" />
-                {exporting ? 'Exporting…' : 'Export PDF'}
-              </button>
+          <h1
+            className="text-xl font-bold text-[var(--c-text)] tracking-tight cursor-pointer"
+            onClick={() => setPage(null)}
+          >
+            BlowUp
+          </h1>
+          <div className="flex items-center gap-3">
+            {/* Theme toggle */}
+            <div className="flex items-center gap-0.5 bg-[var(--c-surface)] rounded-lg p-1">
+              {THEMES.map(({ id, icon: Icon, label }) => (
+                <button
+                  key={id}
+                  onClick={() => setTheme(id)}
+                  title={label}
+                  className={`p-1.5 rounded-md transition-colors ${
+                    theme === id
+                      ? 'bg-[var(--c-accent)] text-[var(--c-accent-text)]'
+                      : 'text-[var(--c-text-muted)] hover:text-[var(--c-text)] hover:bg-[var(--c-surface-hover)]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                </button>
+              ))}
             </div>
-          )}
+            {image && !page && (
+              <>
+                <button
+                  onClick={handleClear}
+                  className="text-xs text-[var(--c-text-muted)] hover:text-[var(--c-text)] flex items-center gap-1 px-3 py-1.5 rounded-md hover:bg-[var(--c-surface)]"
+                >
+                  <Trash2 className="w-3.5 h-3.5" /> Clear
+                </button>
+                <button
+                  onClick={handleExport}
+                  disabled={exporting}
+                  className="flex items-center gap-1.5 px-4 py-1.5 bg-[var(--c-accent)] text-[var(--c-accent-text)] text-sm font-medium rounded-md hover:bg-[var(--c-accent-hover)] disabled:opacity-50 transition-colors"
+                >
+                  <Download className="w-4 h-4" />
+                  {exporting ? 'Exporting…' : 'Export PDF'}
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-6 py-8">
-        {!image ? (
-          <div className="max-w-lg mx-auto mt-24">
-            <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Blow up any image</h2>
-              <p className="text-sm text-gray-500">
-                Upload an image, apply filters, set your target size, and export as a tiled multi-page PDF with cut markers.
-              </p>
-            </div>
-            <ImageUpload onImageLoad={handleImageLoad} />
-          </div>
+      <main className="flex-1">
+        {LegalPage ? (
+          <LegalPage onBack={() => setPage(null)} />
         ) : (
-          <div className="flex gap-8">
-            {/* Sidebar */}
-            <div className="w-64 shrink-0 space-y-6">
-              <FilterPanel filter={filter} params={filterParams} onChange={handleFilterChange} />
-              <div className="border-t border-gray-100" />
-              <SizePanel
-                settings={settings}
-                onChange={setSettings}
-                imageAspect={imageAspect}
-              />
-              <div className="border-t border-gray-100" />
-              <TilePreview settings={settings} unit={settings.unit} previewCanvas={canvasRef.current} previewVersion={previewVersion} />
-            </div>
-
-            {/* Preview */}
-            <div className="flex-1 min-w-0">
-              <div className="bg-gray-50 rounded-xl border border-gray-100 p-4 flex items-center justify-center min-h-[500px]">
-                <canvas
-                  ref={canvasRef}
-                  className="max-w-full max-h-[85vh] object-contain rounded shadow-sm"
-                />
+          <div className="max-w-6xl mx-auto px-6 py-8">
+            {!image ? (
+              <div className="max-w-lg mx-auto mt-24">
+                <div className="text-center mb-8">
+                  <h2 className="text-2xl font-bold text-[var(--c-text)] mb-2">Blow up any image</h2>
+                  <p className="text-sm text-[var(--c-text-muted)]">
+                    Upload an image, apply filters, set your target size, and export as a tiled multi-page PDF with cut markers.
+                  </p>
+                </div>
+                <ImageUpload onImageLoad={handleImageLoad} />
               </div>
-              <p className="text-xs text-gray-400 mt-2 text-center">
-                {fileName} — {image.width} × {image.height} px
-              </p>
-            </div>
+            ) : (
+              <div className="flex gap-8">
+                {/* Sidebar */}
+                <div className="w-64 shrink-0 space-y-6">
+                  <FilterPanel filter={filter} params={filterParams} onChange={handleFilterChange} />
+                  <div className="border-t border-[var(--c-border)]" />
+                  <SizePanel
+                    settings={settings}
+                    onChange={setSettings}
+                    imageAspect={imageAspect}
+                  />
+                  <div className="border-t border-[var(--c-border)]" />
+                  <TilePreview settings={settings} unit={settings.unit} previewCanvas={canvasRef.current} previewVersion={previewVersion} />
+                </div>
+
+                {/* Preview */}
+                <div className="flex-1 min-w-0">
+                  <div className="bg-[var(--c-surface)] rounded-xl border border-[var(--c-border)] p-4 flex items-center justify-center min-h-[500px]">
+                    <canvas
+                      ref={canvasRef}
+                      className="max-w-full max-h-[85vh] object-contain rounded shadow-sm"
+                    />
+                  </div>
+                  <p className="text-xs text-[var(--c-text-muted)] mt-2 text-center">
+                    {fileName} — {image.width} × {image.height} px
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </main>
+
+      <Footer onNav={setPage} />
     </div>
   );
 }

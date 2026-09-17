@@ -5,12 +5,10 @@ const paperKeys = Object.keys(PAPER_SIZES);
 export default function SizePanel({ settings, onChange, imageAspect }) {
   const { targetW, targetH, unit, paperKey, orientation, overlap } = settings;
 
-  // Target dimensions: cm→mm (×10), in→mm (×25.4)
   function targetToMM(val) {
     return unit === 'in' ? val * 25.4 : val * 10;
   }
 
-  // Overlap: already in mm when unit=cm, convert from inches when unit=in
   function overlapToMM(val) {
     return unit === 'in' ? val * 25.4 : val;
   }
@@ -39,36 +37,38 @@ export default function SizePanel({ settings, onChange, imageAspect }) {
 
   const tileInfo = calcTileInfo({ paperKey, orientation, targetW_mm, targetH_mm, overlap_mm });
 
+  const inputClass = "flex-1 px-2 py-1 text-sm border border-[var(--c-border)] rounded-md focus:outline-none focus:border-[var(--c-accent)] bg-[var(--c-bg)] text-[var(--c-text)]";
+
   return (
     <div className="space-y-4">
-      <h3 className="text-sm font-semibold text-gray-800">Size & Paper</h3>
+      <h3 className="text-sm font-semibold text-[var(--c-text)]">Size & Paper</h3>
 
       {/* Target size */}
       <div className="space-y-2">
         <div className="flex items-center gap-2">
-          <label className="text-xs text-gray-500 w-10">Width</label>
+          <label className="text-xs text-[var(--c-text-muted)] w-10">Width</label>
           <input
             type="number"
             min="1"
             step="0.1"
             value={targetW}
             onChange={(e) => handleTargetW(e.target.value)}
-            className="flex-1 px-2 py-1 text-sm border border-gray-200 rounded-md focus:outline-none focus:border-blue-400"
+            className={inputClass}
           />
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-xs text-gray-500 w-10">Height</label>
+          <label className="text-xs text-[var(--c-text-muted)] w-10">Height</label>
           <input
             type="number"
             min="1"
             step="0.1"
             value={targetH}
             onChange={(e) => handleTargetH(e.target.value)}
-            className="flex-1 px-2 py-1 text-sm border border-gray-200 rounded-md focus:outline-none focus:border-blue-400"
+            className={inputClass}
           />
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-xs text-gray-500 w-10">Unit</label>
+          <label className="text-xs text-[var(--c-text-muted)] w-10">Unit</label>
           <select
             value={unit}
             onChange={(e) => {
@@ -78,18 +78,18 @@ export default function SizePanel({ settings, onChange, imageAspect }) {
                 onChange({ ...settings, unit: newUnit, targetW: conv(targetW), targetH: conv(targetH), overlap: conv(overlap) });
               }
             }}
-            className="flex-1 px-2 py-1 text-sm border border-gray-200 rounded-md focus:outline-none focus:border-blue-400"
+            className={inputClass}
           >
             <option value="cm">cm</option>
             <option value="in">inches</option>
           </select>
         </div>
-        <label className="flex items-center gap-2 text-xs text-gray-500">
+        <label className="flex items-center gap-2 text-xs text-[var(--c-text-muted)]">
           <input
             type="checkbox"
             checked={settings.lockAspect}
             onChange={(e) => onChange({ ...settings, lockAspect: e.target.checked })}
-            className="accent-blue-600"
+            className="accent-[var(--c-accent)]"
           />
           Lock aspect ratio
         </label>
@@ -98,11 +98,11 @@ export default function SizePanel({ settings, onChange, imageAspect }) {
       {/* Paper format */}
       <div className="space-y-2">
         <div className="flex items-center gap-2">
-          <label className="text-xs text-gray-500 w-10">Paper</label>
+          <label className="text-xs text-[var(--c-text-muted)] w-10">Paper</label>
           <select
             value={paperKey}
             onChange={(e) => onChange({ ...settings, paperKey: e.target.value })}
-            className="flex-1 px-2 py-1 text-sm border border-gray-200 rounded-md focus:outline-none focus:border-blue-400"
+            className={inputClass}
           >
             {paperKeys.map((k) => (
               <option key={k} value={k}>
@@ -112,14 +112,16 @@ export default function SizePanel({ settings, onChange, imageAspect }) {
           </select>
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-xs text-gray-500 w-10">Orient</label>
+          <label className="text-xs text-[var(--c-text-muted)] w-10">Orient</label>
           <div className="flex gap-1 flex-1">
             {['portrait', 'landscape'].map((o) => (
               <button
                 key={o}
                 onClick={() => onChange({ ...settings, orientation: o })}
                 className={`flex-1 text-xs py-1 rounded-md transition-colors ${
-                  orientation === o ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  orientation === o
+                    ? 'bg-[var(--c-accent)] text-[var(--c-accent-text)]'
+                    : 'bg-[var(--c-surface-hover)] text-[var(--c-text-muted)] hover:bg-[var(--c-border)]'
                 }`}
               >
                 {o.charAt(0).toUpperCase() + o.slice(1)}
@@ -131,22 +133,22 @@ export default function SizePanel({ settings, onChange, imageAspect }) {
 
       {/* Overlap */}
       <div className="flex items-center gap-2">
-        <label className="text-xs text-gray-500 w-10">Overlap</label>
+        <label className="text-xs text-[var(--c-text-muted)] w-10">Overlap</label>
         <input
           type="number"
           min="0"
           step="1"
           value={overlap}
           onChange={(e) => onChange({ ...settings, overlap: Number(e.target.value) })}
-          className="flex-1 px-2 py-1 text-sm border border-gray-200 rounded-md focus:outline-none focus:border-blue-400"
+          className={inputClass}
         />
-        <span className="text-xs text-gray-400">{unit === 'in' ? 'in' : 'mm'}</span>
+        <span className="text-xs text-[var(--c-text-muted)]">{unit === 'in' ? 'in' : 'mm'}</span>
       </div>
 
       {/* Tile info */}
-      <div className="bg-gray-50 rounded-lg p-3 text-xs text-gray-600 space-y-1">
+      <div className="bg-[var(--c-surface)] rounded-lg p-3 text-xs text-[var(--c-text-muted)] space-y-1">
         <p>{tileInfo.rows} rows × {tileInfo.cols} columns</p>
-        <p className="font-medium text-gray-800">{tileInfo.total} pages total</p>
+        <p className="font-medium text-[var(--c-text)]">{tileInfo.total} pages total</p>
       </div>
     </div>
   );
