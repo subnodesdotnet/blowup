@@ -20,3 +20,18 @@
 | BLOWUP-7 | Footer with Imprint, Terms of Use, Privacy Policy | Deployed | — |
 
 ## Next Available ID: BLOWUP-8
+
+## QA — 2026-09-18
+
+BLOWUP-6 and BLOWUP-7 were marked Deployed but **were not on the live site**. The running
+image dated from 2026-03-19 while the source implementing them dated from 2026-05-24, so
+the deploy had simply never been run. Verified against the old image
+(`blowup:rollback-20260918`): its bundle contained none of "Imprint", "Terms of Use",
+"Privacy" or "Pastel".
+
+Redeployed 2026-09-18. All four are now present in the live bundle at
+`blowup.subnodes.net`, site returns 200. Rollback image kept as
+`blowup:rollback-20260918`.
+
+**Lesson:** "Deployed" in this table has meant "written" more than once. Check the live
+site, not the spec, before marking a feature done.
