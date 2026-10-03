@@ -1,19 +1,22 @@
 import { useState, useRef } from 'react';
 import { Upload, Image as ImageIcon } from 'lucide-react';
+import { loadImage } from '../processing/imageProcessing.js';
 
 export default function ImageUpload({ onImageLoad }) {
   const [dragOver, setDragOver] = useState(false);
+  const [error, setError] = useState('');
   const inputRef = useRef(null);
 
-  function handleFile(file) {
+  // Reuses loadImage() instead of repeating the FileReader dance. The inline copy had
+  // no error path, so a corrupt file failed silently.
+  async function handleFile(file) {
     if (!file || !file.type.startsWith('image/')) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => onImageLoad(img, file.name);
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+    setError('');
+    try {
+      onImageLoad(await loadImage(file), file.name);
+    } catch {
+      setError('That file could not be read as an image. Try another one.');
+    }
   }
 
   function onDrop(e) {
@@ -63,6 +66,9 @@ export default function ImageUpload({ onImageLoad }) {
           <p className="text-xs text-[var(--c-text-muted)] mt-1">
             JPG, PNG, GIF, WebP
           </p>
+          {error && (
+            <p role="alert" className="text-xs text-red-600 mt-2">{error}</p>
+          )}
         </div>
       </div>
     </div>

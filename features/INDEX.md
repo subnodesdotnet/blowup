@@ -18,8 +18,9 @@
 | BLOWUP-5 | Vector mode toggle (Filled / Outline) | Deployed | [Spec](BLOWUP-5-vector-mode-toggle.md) |
 | BLOWUP-6 | Analytics tracking + Light/Dark/Pastel theme modes | Deployed | — |
 | BLOWUP-7 | Footer with Imprint, Terms of Use, Privacy Policy | Deployed | — |
+| BLOWUP-8 | Bloat cleanup: dead code, duplicated geometry, wasted allocation | In Review | [Spec](BLOWUP-8-bloat-cleanup.md) |
 
-## Next Available ID: BLOWUP-8
+## Next Available ID: BLOWUP-9
 
 ## QA — 2026-09-18
 

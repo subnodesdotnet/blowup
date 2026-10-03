@@ -3,6 +3,15 @@
 
 import { vectorTrace } from './vectorTrace.js';
 
+// Single source of truth for the params shared between preview and export.
+// App.jsx used to repeat these literals, so preview and PDF could silently diverge.
+export const FILTER_DEFAULTS = {
+  threshold: 128,
+  smoothing: 2,
+  vectorMode: 'filled',
+  invert: false,
+};
+
 export function applyFilter(canvas, filterType, params = {}) {
   const ctx = canvas.getContext('2d');
   const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
@@ -18,7 +27,7 @@ export function applyFilter(canvas, filterType, params = {}) {
       break;
 
     case 'bw': {
-      const threshold = params.threshold ?? 128;
+      const threshold = params.threshold ?? FILTER_DEFAULTS.threshold;
       for (let i = 0; i < d.length; i += 4) {
         const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
         const val = lum < threshold ? 0 : 255;
@@ -62,9 +71,9 @@ export function applyFilter(canvas, filterType, params = {}) {
       break;
 
     case 'vector': {
-      const threshold = params.threshold ?? 128;
-      const smoothing = params.smoothing ?? 2;
-      const mode = params.vectorMode ?? 'filled';
+      const threshold = params.threshold ?? FILTER_DEFAULTS.threshold;
+      const smoothing = params.smoothing ?? FILTER_DEFAULTS.smoothing;
+      const mode = params.vectorMode ?? FILTER_DEFAULTS.vectorMode;
       const contours = vectorTrace(canvas, threshold, smoothing);
 
       ctx.fillStyle = '#ffffff';

@@ -8,7 +8,7 @@ import Footer from './components/Footer.jsx';
 import Imprint from './pages/Imprint.jsx';
 import Terms from './pages/Terms.jsx';
 import Privacy from './pages/Privacy.jsx';
-import { applyFilter, cloneCanvas } from './processing/filters.js';
+import { applyFilter, cloneCanvas, FILTER_DEFAULTS } from './processing/filters.js';
 import { getImageCanvas } from './processing/imageProcessing.js';
 import { vectorTrace } from './processing/vectorTrace.js';
 import { generateTiledPDF } from './export/pdfExport.js';
@@ -22,6 +22,8 @@ const DEFAULT_SETTINGS = {
   overlap: 10,
   lockAspect: true,
 };
+
+const LEGAL_PAGES = { imprint: Imprint, terms: Terms, privacy: Privacy };
 
 const THEMES = [
   { id: 'light', icon: Sun, label: 'Light' },
@@ -55,8 +57,7 @@ export default function App() {
     if (!image || !canvasRef.current) return;
 
     if (!originalCanvasRef.current) {
-      const { canvas } = getImageCanvas(image, 1200);
-      originalCanvasRef.current = canvas;
+      originalCanvasRef.current = getImageCanvas(image, 1200);
     }
 
     const preview = cloneCanvas(originalCanvasRef.current);
@@ -101,7 +102,7 @@ export default function App() {
 
     requestAnimationFrame(() => {
       try {
-        const { canvas: fullCanvas } = getImageCanvas(image);
+        const fullCanvas = getImageCanvas(image);
         applyFilter(fullCanvas, filter, filterParams);
 
         const targetToMM = settings.unit === 'in' ? (v) => v * 25.4 : (v) => v * 10;
@@ -111,8 +112,12 @@ export default function App() {
         let contourW = 0;
         let contourH = 0;
         if (filter === 'vector') {
-          const { canvas: traceCanvas } = getImageCanvas(image);
-          contours = vectorTrace(traceCanvas, filterParams.threshold ?? 128, filterParams.smoothing ?? 2);
+          const traceCanvas = getImageCanvas(image);
+          contours = vectorTrace(
+            traceCanvas,
+            filterParams.threshold ?? FILTER_DEFAULTS.threshold,
+            filterParams.smoothing ?? FILTER_DEFAULTS.smoothing,
+          );
           contourW = traceCanvas.width;
           contourH = traceCanvas.height;
         }
@@ -128,8 +133,8 @@ export default function App() {
           contours,
           contourW,
           contourH,
-          invert: filterParams.invert ?? false,
-          vectorMode: filterParams.vectorMode ?? 'filled',
+          invert: filterParams.invert ?? FILTER_DEFAULTS.invert,
+          vectorMode: filterParams.vectorMode ?? FILTER_DEFAULTS.vectorMode,
         });
 
         const safeName = fileName.replace(/\.[^.]+$/, '') || 'blowup';
@@ -151,7 +156,6 @@ export default function App() {
     setFilterParams({});
   }
 
-  const LEGAL_PAGES = { imprint: Imprint, terms: Terms, privacy: Privacy };
   const LegalPage = page ? LEGAL_PAGES[page] : null;
 
   return (

@@ -1,18 +1,18 @@
 // Image processing utilities (cherry-picked from StencilForge)
 // Removed MAX_PROCESS_DIM cap — BlowUp needs full resolution for printing
 
+// Returns the canvas only. It used to also return ctx, w, h and a full getImageData()
+// snapshot; no caller ever read them, and at print resolution that snapshot is a ~100MB
+// throwaway allocation per call (three per export).
 export function getImageCanvas(image, maxDim = null) {
   const scale = maxDim
     ? Math.min(1, maxDim / Math.max(image.width, image.height))
     : 1;
-  const w = Math.round(image.width * scale);
-  const h = Math.round(image.height * scale);
   const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  ctx.drawImage(image, 0, 0, w, h);
-  return { canvas, ctx, imageData: ctx.getImageData(0, 0, w, h), w, h };
+  canvas.width = Math.round(image.width * scale);
+  canvas.height = Math.round(image.height * scale);
+  canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas;
 }
 
 export function loadImage(file) {

@@ -16,26 +16,13 @@ export const PAPER_SIZES = {
 const MARGIN = 10; // mm margin on each side of the paper
 
 export function generateTiledPDF({ canvas, paperKey, orientation, targetW_mm, targetH_mm, overlap_mm, useVector = false, contours = null, contourW = 0, contourH = 0, invert = false, vectorMode = 'filled' }) {
-  const paper = PAPER_SIZES[paperKey];
-  const pw = orientation === 'landscape' ? paper.h : paper.w;
-  const ph = orientation === 'landscape' ? paper.w : paper.h;
-
-  // Printable area per page (inside margins)
-  const printW = pw - 2 * MARGIN;
-  const printH = ph - 2 * MARGIN;
-
-  // Effective tile size (printable area minus overlap on shared edges)
-  const tileW = printW - overlap_mm;
-  const tileH = printH - overlap_mm;
-
-  const cols = Math.ceil(targetW_mm / tileW);
-  const rows = Math.ceil(targetH_mm / tileH);
-
-  const doc = new jsPDF({
-    orientation: orientation === 'landscape' ? 'landscape' : 'portrait',
-    unit: 'mm',
-    format: [pw, ph],
+  // One source of truth for the page geometry. This block used to re-derive all eight
+  // values, so the preview grid and the PDF could drift apart if either copy was edited.
+  const { rows, cols, tileW, tileH, printW, printH, pw, ph } = calcTileInfo({
+    paperKey, orientation, targetW_mm, targetH_mm, overlap_mm,
   });
+
+  const doc = new jsPDF({ orientation, unit: 'mm', format: [pw, ph] });
 
   // Cover page
   addCoverPage(doc, canvas, { paperKey, orientation, targetW_mm, targetH_mm, overlap_mm, cols, rows, pw, ph, useVector });
@@ -43,7 +30,7 @@ export function generateTiledPDF({ canvas, paperKey, orientation, targetW_mm, ta
   // Generate tiles
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
-      doc.addPage([pw, ph], orientation === 'landscape' ? 'landscape' : 'portrait');
+      doc.addPage([pw, ph], orientation);
 
       if (contours && contours.length > 0) {
         // Vector tile: native PDF vector paths
