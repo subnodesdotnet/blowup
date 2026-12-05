@@ -8,8 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "desktop": "tauri build",
-    "desktop:dev": "tauri dev"
+    "tauri": "tauri"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.2.0",

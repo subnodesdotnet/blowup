@@ -9,7 +9,7 @@ Pilot for moving the studio's client-side web apps to desktop.
 
 ## How
 - Tauri 2 wraps the existing Vite build (`src-tauri/`). No app code changed.
-- `npm run desktop` builds the app on this machine (`src-tauri/target/release/bundle/`).
+- `npm run tauri build` builds the app on this machine (`src-tauri/target/release/bundle/`).
 - Window is built in `src-tauri/src/lib.rs` so it can take a download handler:
   without one, the webview drops jsPDF's `save()`. Files go to ~/Downloads.
 - `vite.config.js` drops the analytics script when the Tauri CLI builds
@@ -20,9 +20,9 @@ Pilot for moving the studio's client-side web apps to desktop.
 ## Acceptance
 - [x] Mac app builds and opens (8.9 MB app, 3.6 MB dmg)
 - [x] Web build still contains the tracker; desktop build does not
-- [ ] "Download PDF" in the Mac app writes a PDF to ~/Downloads — needs a person to click
+- [x] "Download PDF" in the Mac app writes a PDF to ~/Downloads (owner tested 2026-12-05)
 - [ ] Windows + Linux installers build in GitHub Actions
-- [ ] App works with Wi-Fi off
+- [x] App works with Wi-Fi off (owner tested 2026-12-05)
 
 ## Known limits
 - Not code-signed. macOS says "unidentified developer" (right-click → Open);
