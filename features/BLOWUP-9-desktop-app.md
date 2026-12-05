@@ -21,7 +21,7 @@ Pilot for moving the studio's client-side web apps to desktop.
 - [x] Mac app builds and opens (8.9 MB app, 3.6 MB dmg)
 - [x] Web build still contains the tracker; desktop build does not
 - [x] "Download PDF" in the Mac app writes a PDF to ~/Downloads (owner tested 2026-12-05)
-- [ ] Windows + Linux installers build in GitHub Actions
+- [x] Windows + Linux installers build in GitHub Actions (desktop-v1.0.1, draft release)
 - [x] App works with Wi-Fi off (owner tested 2026-12-05)
 
 ## Known limits
