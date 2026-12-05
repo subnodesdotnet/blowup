@@ -19,8 +19,9 @@
 | BLOWUP-6 | Analytics tracking + Light/Dark/Pastel theme modes | Deployed | — |
 | BLOWUP-7 | Footer with Imprint, Terms of Use, Privacy Policy | Deployed | — |
 | BLOWUP-8 | Bloat cleanup: dead code, duplicated geometry, wasted allocation | In Review | [Spec](BLOWUP-8-bloat-cleanup.md) |
+| BLOWUP-9 | Desktop app (Mac, Windows, Linux) via Tauri | In Review | [Spec](BLOWUP-9-desktop-app.md) |
 
-## Next Available ID: BLOWUP-9
+## Next Available ID: BLOWUP-10
 
 ## QA — 2026-09-18
 
