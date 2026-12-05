@@ -8,7 +8,26 @@ on:
     tags: ['desktop-v*']
 
 jobs:
+  # One draft first. Without it the four parallel builds race and each may
+  # create its own draft (happened on TypeFoundry3D desktop-v0.1.0).
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      id: ${{ steps.draft.outputs.id }}
+    steps:
+      - id: draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          id=$(gh api repos/${{ github.repository }}/releases -X POST \
+            -f tag_name=${{ github.ref_name }} -f name="BlowUp desktop ${{ github.ref_name }}" \
+            -F draft=true -q .id)
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: release
     permissions:
       contents: write
     strategy:
@@ -42,7 +61,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: BlowUp desktop ${{ github.ref_name }}
-          releaseDraft: true
+          releaseId: ${{ needs.release.outputs.id }}
           args: ${{ matrix.args }}
