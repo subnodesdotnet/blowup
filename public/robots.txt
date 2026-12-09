@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://blowup.subnodes.net/sitemap.xml

@@ -18,8 +18,9 @@
 | BLOWUP-5 | Vector mode toggle (Filled / Outline) | Deployed | [Spec](BLOWUP-5-vector-mode-toggle.md) |
 | BLOWUP-6 | Analytics tracking + Light/Dark/Pastel theme modes | Deployed | — |
 | BLOWUP-7 | Footer with Imprint, Terms of Use, Privacy Policy | Deployed | — |
+| BLOWUP-10 | SEO basics (meta, robots, sitemap, share image) | In Review | [Spec](BLOWUP-10-seo-basics.md) |
 
-## Next Available ID: BLOWUP-8
+## Next Available ID: BLOWUP-11
 
 ## QA — 2026-09-18
 
